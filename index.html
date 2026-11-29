@@ -517,12 +517,14 @@ $("rdsw").onclick=e=>{const b=e.target.closest("button");if(!b||!S.rd)return;if(
   dl.addEventListener("touchend",e=>{if(!on||!S.rd)return;on=false;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5)return;const next=dx<0?"live":"pre";if(next!==S.rd.mode){S.rd.mode=next;drawRoster(false,dx<0?"l":"r");}},{passive:true});})();
 $("rmx").onclick=()=>$("rm").close();
 const WDAYS=["Wednesday","Thursday","Friday","Saturday","Sunday","Monday","Tuesday"];
+const ET_FMT=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",weekday:"long",hour:"numeric",hourCycle:"h23"});
+const etKey=d=>{const p=ET_FMT.formatToParts(d),g=t=>p.find(x=>x.type===t).value;return `${g("year")}-${g("month")}-${g("day")}`;};
 function winInfo(iso,intl){
-  const d=new Date(iso),p=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"long",hour:"numeric",hourCycle:"h23"}).formatToParts(d);
+  const d=new Date(iso),p=ET_FMT.formatToParts(d);
   const day=p.find(x=>x.type==="weekday").value,hr=+p.find(x=>x.type==="hour").value;
   // time slots by Eastern kickoff time; on Sunday, games played overseas or kicking off before noon are the international window
   const b=(day==="Sunday"&&(intl||hr<12))?"International":hr<15?"Early":hr<19?"Afternoon":"Late";
-  return{day,di:Math.max(0,WDAYS.indexOf(day)),b,bo:{International:0,Early:1,Afternoon:2,Late:3}[b]};
+  return{day,dk:etKey(d),di:Math.max(0,WDAYS.indexOf(day)),b,bo:{International:0,Early:1,Afternoon:2,Late:3}[b]};
 }
 function openWindows(a,b){
   if(!S.det[a]||!S.det[b])return;S.wn={a,b};
@@ -543,7 +545,7 @@ function drawWindows(){
   for(const [team,k] of Object.entries(info)){
     const label=k.day==="Sunday"?"Sunday · "+k.b:(buckets[k.day].size>1?`${k.day} · ${k.b}`:k.day);
     of[team]=label;
-    (W[label]??={label,order:k.di*10+k.bo,cells:[[],[]],states:[]}).states.push(S.gi[team].state);
+    (W[label]??={label,dk:k.dk,order:k.di*10+k.bo,cells:[[],[]],states:[]}).states.push(S.gi[team].state);
   }
   const list=Object.values(W).sort((x,y)=>x.order-y.order);
   D.forEach((d,i)=>{
@@ -554,14 +556,20 @@ function drawWindows(){
     });
   });
   const line='<div class="nowline" role="separator" aria-label="Now"><b>Now</b></div>';
-  let h="",placed=false;
-  for(const w of list){
-    const past=w.states.every(x=>x==="post"),live=w.states.some(x=>x==="in");
-    const here=!past&&!placed;if(here)placed=true; // the now line sits inside the first window that hasn't finished
+  list.forEach(w=>{w.past=w.states.every(x=>x==="post");w.live=w.states.some(x=>x==="in");});
+  // The now line only ever sits in today's slots (Eastern date). It stays at the end of today when today's games are done,
+  // and never jumps ahead to another day. If today has no games it goes between the days before and after.
+  const today=etKey(new Date()),tw=[];list.forEach((w,i)=>{if(w.dk===today)tw.push(i);});
+  let at=-1,pos="before";
+  if(tw.length){const open=tw.find(i=>!list[i].past);if(open!=null){at=open;pos="top";}else{at=tw[tw.length-1];pos="bottom";}}
+  else at=list.findIndex(w=>w.dk>today);
+  let h="";
+  list.forEach((w,i)=>{
     const col=cs=>cs.length?`<div class="seg big">${cs.map(c=>segCell(c,true,S.wreg.push(c)-1)).join("")}</div>`:'<span class="dash">–</span>';
-    h+=`<div class="win${past?" past":""}"><div class="wlab">${live?'<span class="ldot"></span>':""}${esc(w.label)}</div>${here?line:""}<div class="wr"><div class="wc">${col(w.cells[0])}</div><div class="wc r">${col(w.cells[1])}</div></div></div>`;
-  }
-  if(!placed)h+=line;
+    if(pos==="before"&&i===at)h+=line;
+    h+=`<div class="win${w.past?" past":""}"><div class="wlab">${w.live?'<span class="ldot"></span>':""}${esc(w.label)}</div>${pos==="top"&&i===at?line:""}<div class="wr"><div class="wc">${col(w.cells[0])}</div><div class="wc r">${col(w.cells[1])}</div></div>${pos==="bottom"&&i===at?line:""}</div>`;
+  });
+  if(pos==="before"&&at<0)h+=line;
   $("wnb").innerHTML=h;
 }
 $("wnx").onclick=()=>$("wn").close();
