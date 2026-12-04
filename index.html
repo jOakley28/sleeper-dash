@@ -103,7 +103,15 @@ dialog.short{max-height:72vh;overflow-y:auto}
 .wh{display:flex;justify-content:space-between;gap:calc(12px*var(--s));margin:calc(12px*var(--s)) 0 calc(4px*var(--s));font-size:calc(13px*var(--s));font-weight:600}.wh span:last-child{text-align:right}
 .win{padding:calc(10px*var(--s)) 0;border-bottom:1px solid var(--line)}.win.past{opacity:.5}.win .nowline{margin:calc(6px*var(--s)) 0 calc(9px*var(--s))}
 #wn{max-height:calc(100dvh - 20px)}
+.ldot[hidden]{display:none}
+.livebtn{display:inline-flex;align-items:center;gap:calc(7px*var(--s));height:calc(44px*var(--s));padding:0 calc(16px*var(--s));border-radius:980px;background:var(--fill);color:var(--ink);font-size:calc(15px*var(--s));font-weight:600}
+.lvg{padding:calc(12px*var(--s)) 0;border-bottom:1px solid var(--line)}.lvg:last-child{border:0}
+.lvh{display:flex;align-items:center;gap:calc(7px*var(--s));flex-wrap:wrap;font-size:calc(15px*var(--s));margin-bottom:calc(6px*var(--s))}.lvh small{margin-left:auto}
+.lvt{padding:calc(5px*var(--s)) 0}.lvn{font-size:calc(13px*var(--s));font-weight:600;color:var(--mute);margin-bottom:calc(4px*var(--s))}
+.lvp{display:flex;flex-wrap:wrap;gap:calc(5px*var(--s))}.lvc{display:inline-flex;align-items:center;gap:calc(5px*var(--s));background:var(--fill);border-radius:calc(10px*var(--s));padding:calc(4px*var(--s)) calc(9px*var(--s));font-size:calc(13px*var(--s))}.lvc i{font-style:italic;color:var(--mute);font-size:calc(11px*var(--s))}.lvc b{font-variant-numeric:tabular-nums}
+.wpc{cursor:pointer}#wcc svg{width:100%;height:auto;display:block}#wc{max-width:min(640px,94vw)}
 .wnav{display:flex;align-items:center;justify-content:center;gap:calc(14px*var(--s));margin:calc(2px*var(--s)) 0 calc(4px*var(--s))}.wnav button{font-size:calc(24px*var(--s));line-height:1;padding:0 calc(14px*var(--s))}.wnav button:disabled{opacity:.25}
+#wcc.mv-l{animation:inL .38s cubic-bezier(.16,1,.3,1)}#wcc.mv-r{animation:inR .38s cubic-bezier(.16,1,.3,1)}
 #wnb.mv-l{animation:inL .38s cubic-bezier(.16,1,.3,1)}#wnb.mv-r{animation:inR .38s cubic-bezier(.16,1,.3,1)}.win.empty{opacity:.38;padding:calc(7px*var(--s)) 0}.win.empty .wlab{margin:0}
 .wlab{display:flex;align-items:center;gap:calc(7px*var(--s));font-size:calc(13px*var(--s));font-weight:600;color:var(--mute);margin-bottom:calc(7px*var(--s))}
 .wr{display:flex;justify-content:space-between;gap:calc(12px*var(--s))}.wc{flex:1;min-width:0}.wc.r{text-align:right}.dash{color:var(--mute)}
@@ -150,6 +158,7 @@ details.nerds[hidden]{display:none}
 <header class="nav">
   <div class="nt"><strong>More accurate game win %</strong><small id="navsub"></small></div>
   <div class="ctl">
+    <button class="livebtn" id="livebtn" aria-label="Live games"><span class="ldot" id="lvdot" hidden></span>Live</button>
     <button class="ghost icon" id="theme" aria-label="Switch to dark mode" title="Switch light or dark mode">☾</button>
     <button class="ghost icon" id="eye" aria-label="How the numbers are calculated" title="How the numbers are calculated">?</button>
     <button class="ghost icon" id="tb" aria-label="Settings" title="Settings">⚙︎</button>
@@ -227,6 +236,18 @@ details.nerds[hidden]{display:none}
     <tbody id="rdb"></tbody>
   </table></div>
   <small id="rdn"></small>
+</dialog>
+<dialog id="lv" class="short">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:calc(8px*var(--s))"><strong>Live games</strong><button class="ghost" id="lvx">Close</button></div>
+  <small>Starters only, by fantasy team. Scores are points so far.</small>
+  <div id="lvb"></div>
+</dialog>
+<dialog id="wc">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:calc(8px*var(--s))"><strong>Win chance over the week</strong><button class="ghost" id="wcx">Close</button></div>
+  <div class="wh"><span id="wca"></span><span id="wcb"></span></div>
+  <div class="wnav"><button class="ghost" id="wcp" aria-label="Previous matchup">‹</button><small id="wcpos"></small><button class="ghost" id="wcn" aria-label="Next matchup">›</button></div>
+  <div id="wcc"></div>
+  <small>Solid line: how the odds moved as games were played, rebuilt from final scores by assuming each player scored evenly through his game. Dashed gray: where the odds head if every player scores exactly his projection.</small>
 </dialog>
 <dialog id="wn" class="short">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>Game windows</strong><button class="ghost" id="wnx">Close</button></div>
@@ -450,7 +471,7 @@ function applyTheme(t){document.documentElement.dataset.theme=t;$("theme").textC
 let th0="light";try{th0=localStorage.getItem("theme")||"light";}catch(e){}
 applyTheme(th0);$("theme").onclick=()=>applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
 $("pjx").onclick=()=>$("pj").close();
-$("matchups").onclick=e=>{const b=e.target.closest("[data-r]");if(b)return openProj(b.dataset.r);const mm=e.target.closest("[data-m]");if(mm)return openRemaining(mm.dataset.m);const t=e.target.closest("[data-t]");if(t)openRoster(t.dataset.t);};
+$("matchups").onclick=e=>{const b=e.target.closest("[data-r]");if(b)return openProj(b.dataset.r);const mm=e.target.closest("[data-m]");if(mm)return openRemaining(mm.dataset.m);const wc=e.target.closest("[data-c]");if(wc){const [x,y]=wc.dataset.c.split(",");return openWc(x,y);}const t=e.target.closest("[data-t]");if(t)openRoster(t.dataset.t);};
 $("matchups").onkeydown=e=>{if(e.key==="Enter"){const mm=e.target.closest("[data-m]");if(mm)return openRemaining(mm.dataset.m);const t=e.target.closest("[data-t]");if(t)openRoster(t.dataset.t);}};
 $("rdx").onclick=()=>$("rd").close();
 const RK=r=>r?`<span class="rk">[${r}]</span>`:"";
@@ -573,6 +594,111 @@ function drawWindows(){
   $("wnb").innerHTML=h;
 }
 $("wnx").onclick=()=>$("wn").close();
+// ---- Live games: every game in progress, and which fantasy teams have starters in it ----
+function updateLiveBtn(){const d=$("lvdot");if(d)d.hidden=!(S.glist||[]).some(g=>g.state==="in");}
+function drawLive(){
+  const live=(S.glist||[]).filter(g=>g.state==="in");
+  if(!live.length){$("lvb").innerHTML='<p class="mute">No NFL games are live right now.</p>';return;}
+  const teams=Object.entries(S.det||{}).map(([rid,d])=>({rid,d})).sort((x,y)=>((String(y.rid)===S.my)-(String(x.rid)===S.my))||String(x.d.name).localeCompare(String(y.d.name)));
+  $("lvb").innerHTML=live.map(g=>{
+    const rows=teams.map(({rid,d})=>{
+      const ps=d.T.cells.filter(c=>(c.team===g.away||c.team===g.home)&&c.st!=="out"&&c.st!=="bye");
+      if(!ps.length)return"";
+      return `<div class="lvt"><div class="lvn">${esc(d.name)}${String(rid)===S.my?'<span class="you">You</span>':""}</div><div class="lvp">${ps.map(c=>`<span class="lvc"><i>${esc(c.lab)}</i>${esc(c.name)}<b>${(c.act||0).toFixed(1)}</b></span>`).join("")}</div></div>`;
+    }).join("");
+    return `<div class="lvg"><div class="lvh"><span class="ldot"></span><b>${esc(g.away)} ${esc(g.as)}</b> at <b>${esc(g.home)} ${esc(g.hs)}</b><small>${esc(g.lab)}</small></div>${rows||'<p class="mute" style="margin:4px 0">No one in your league has a starter in this game.</p>'}</div>`;
+  }).join("");
+}
+$("livebtn").onclick=()=>{drawLive();$("lv").showModal();};
+$("lvx").onclick=()=>$("lv").close();
+// ---- Win chance over the week ----
+const WP_DUR=3.2*3600e3,ET_CLOCK=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"numeric",second:"numeric",hourCycle:"h23"});
+function wpModel(a,b){
+  const Da=S.det[a],Db=S.det[b];if(!Da||!Db||!S.gi)return null;
+  const games=Object.entries(S.gi).filter(([,g])=>g.date);if(!games.length)return null;
+  const now=Date.now(),Ks=games.map(([,g])=>new Date(g.date).getTime()),k0=Math.min(...Ks);
+  const cp=ET_CLOCK.formatToParts(new Date(k0)),gv=t=>+cp.find(x=>x.type===t).value;
+  const since=((gv("hour")*60+gv("minute"))*60+gv("second"))*1000,di=winInfo(new Date(k0).toISOString(),false).di;
+  const xmin=k0-since-di*864e5,xmax=Math.max(...Ks)+WP_DUR+1800e3;
+  const gt={};
+  for(const [team,g] of games){
+    const K=new Date(g.date).getTime(),left=S.games&&S.games[team]!=null?S.games[team]:60;
+    gt[team]={K,state:g.state,en:g.state==="post"?1:g.state==="in"?clamp(1-left/60,.001,.999):0,dur:g.state==="post"?Math.min(WP_DUR,Math.max(now-K,6e4)):WP_DUR};
+  }
+  const ef=(team,t)=>{const g=gt[team];if(!g)return 1;
+    if(g.state==="post")return clamp((t-g.K)/g.dur,0,1);
+    if(g.state==="in"){if(t<=now)return clamp((t-g.K)/Math.max(now-g.K,6e4),0,1)*g.en;return clamp(g.en+(t-now)/WP_DUR,0,1);}
+    return clamp((t-g.K)/WP_DUR,0,1);};
+  const topA=!(S.my&&String(b)===S.my),top=topA?a:b,bot=topA?b:a,D=[topA?Da:Db,topA?Db:Da];
+  const P=(t,future)=>{
+    const mean=[0,0],vr=[0,0],ex=[0,0],cnt=[0,0];
+    D.forEach((d,s)=>d.T.cells.forEach(c=>{
+      const dd=c.d||{},mu=dd.fm||0,v=dd.fv||0,team=c.team,act=c.act||0,e=team?ef(team,t):1,e0=team&&gt[team]?gt[team].en:1;
+      const pts=future?act+mu*Math.max(0,e-e0):(e0>.0005?act*Math.min(1,e/e0):0); // past: points accrue evenly through each game
+      mean[s]+=pts+mu*(1-e);vr[s]+=v*(1-e);ex[s]+=1-e;cnt[s]++;
+    }));
+    const sd=Math.sqrt(vr[0]+vr[1]+4*(ex[0]/Math.max(cnt[0],1)+ex[1]/Math.max(cnt[1],1))+1e-6);
+    return cdf((mean[0]-mean[1])/sd);
+  };
+  const nowC=clamp(now,xmin,xmax),N=240,raw=[];
+  for(let i=0;i<=N;i++){const t=xmin+(xmax-xmin)*i/N;raw.push({t,p:P(t,t>nowC)});}
+  // line the curve up with the odds shown on the scorecard
+  const lg=p=>{const q=clamp(p,.002,.998);return Math.log(q/(1-q))},sg=z=>1/(1+Math.exp(-z));
+  const shown=S.wp&&S.wp[top]?S.wp[top].p:null;let delta=0;
+  if(shown!=null&&shown>.003&&shown<.997)delta=lg(shown)-lg(P(nowC,false));
+  const pts=raw.map(q=>{const w=q.t<=nowC?(nowC>xmin?(q.t-xmin)/(nowC-xmin):1):1;return{t:q.t,p:clamp(sg(lg(q.p)+delta*w),.001,.999)};});
+  if(shown!=null&&(shown<=.003||shown>=.997)&&nowC>=xmax)pts[pts.length-1].p=shown>=.5?.999:.001;
+  const days=[];for(let t=xmin;t<=xmax;t+=864e5)days.push({t,label:new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"short"}).format(new Date(t+6*3600e3))});
+  return{xmin,xmax,now:nowC,pts,days,top,bot,pNow:pts.reduce((best,q)=>Math.abs(q.t-nowC)<Math.abs(best.t-nowC)?q:best,pts[0]).p,future:now<xmax};
+}
+function wpSvg(M){
+  const W=640,H=290,L=40,R=14,T=16,B=30,X=t=>L+(t-M.xmin)/(M.xmax-M.xmin)*(W-L-R),Y=p=>T+(1-p)*(H-T-B),yc=Y(.5);
+  let g="";
+  [0,.25,.5,.75,1].forEach(p=>{g+=`<line x1="${L}" x2="${W-R}" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--line)"${p===.5?' stroke-dasharray="4 4"':""}/><text x="${L-6}" y="${Y(p)+4}" text-anchor="end">${Math.round(p*100)}%</text>`;});
+  M.days.forEach(d=>{g+=`<line x1="${X(d.t)}" x2="${X(d.t)}" y1="${T}" y2="${H-B}" stroke="var(--line)" opacity=".5"/><text x="${X(d.t)+4}" y="${H-10}">${d.label}</text>`;});
+  const past=M.pts.filter(q=>q.t<=M.now),fut=M.pts.filter(q=>q.t>=M.now);
+  const runs=[];let cur=null;
+  past.forEach((q,i)=>{
+    if(i===0){cur={up:q.p>=.5,pts:[q]};runs.push(cur);return;}
+    const p1=past[i-1],up2=q.p>=.5;
+    if(up2===cur.up){cur.pts.push(q);}
+    else{const tx=p1.t+(q.t-p1.t)*(.5-p1.p)/(q.p-p1.p),x={t:tx,p:.5};cur.pts.push(x);cur={up:up2,pts:[x,q]};runs.push(cur);}
+  });
+  runs.forEach(r=>{
+    const col=r.up?"var(--accent)":"var(--a2)",line=r.pts.map((q,i)=>`${i?"L":"M"}${X(q.t).toFixed(1)},${Y(q.p).toFixed(1)}`).join("");
+    g+=`<path d="${line}L${X(r.pts[r.pts.length-1].t).toFixed(1)},${yc}L${X(r.pts[0].t).toFixed(1)},${yc}Z" fill="${col}" opacity=".16"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linejoin="round"/>`;
+  });
+  if(fut.length>1){
+    const line=fut.map((q,i)=>`${i?"L":"M"}${X(q.t).toFixed(1)},${Y(q.p).toFixed(1)}`).join("");
+    g+=`<path d="${line}L${X(fut[fut.length-1].t).toFixed(1)},${yc}L${X(fut[0].t).toFixed(1)},${yc}Z" fill="var(--gray)" opacity=".14"/><path d="${line}" fill="none" stroke="var(--gray)" stroke-width="2.4" stroke-dasharray="5 4"/>`;
+  }
+  if(M.now>M.xmin&&M.now<M.xmax)g+=`<line x1="${X(M.now)}" x2="${X(M.now)}" y1="${T}" y2="${H-B}" stroke="var(--a2)" stroke-width="1.5"/>`;
+  g+=`<circle cx="${X(M.now).toFixed(1)}" cy="${Y(M.pNow).toFixed(1)}" r="4.5" fill="${M.pNow>=.5?"var(--accent)":"var(--a2)"}" stroke="var(--surface)" stroke-width="2"/>`;
+  const lx=X(M.now)>W-70?X(M.now)-8:X(M.now)+8,anch=X(M.now)>W-70?"end":"start";
+  g+=`<text x="${lx.toFixed(1)}" y="${(Y(M.pNow)+(M.pNow>=.5?-9:17)).toFixed(1)}" text-anchor="${anch}" style="fill:var(--ink);font-weight:700">${Math.round(M.pNow*100)}%</text>`;
+  g+=`<text x="${L+6}" y="${T+13}" style="fill:var(--ok);font-weight:600">${esc(S.name[M.top])}</text><text x="${L+6}" y="${H-B-7}" style="fill:var(--bad);font-weight:600">${esc(S.name[M.bot])}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Win chance over the week">${g}</svg>`;
+}
+function openWc(a,b){S.wc={a:String(a),b:String(b)};drawWc();$("wc").showModal();}
+function drawWc(){
+  const {a,b}=S.wc,M=wpModel(a,b);
+  if(!M){$("wcc").innerHTML='<p class="mute">Game times aren’t available yet.</p>';return;}
+  $("wca").innerHTML=`<span style="color:var(--ok)">●</span> ${esc(S.name[M.top])} <b class="wsc">${Math.round(M.pNow*100)}%</b>`;
+  $("wcb").innerHTML=`<b class="wsc">${Math.round((1-M.pNow)*100)}%</b> ${esc(S.name[M.bot])} <span style="color:var(--bad)">●</span>`;
+  $("wcc").innerHTML=wpSvg(M);
+  const L=matchupPairs(),ix=L.findIndex(p=>p[0]===String(a)&&p[1]===String(b));
+  $("wcpos").textContent=L.length>1?`Matchup ${ix+1} of ${L.length}`:"";$("wcp").disabled=ix<=0;$("wcn").disabled=ix<0||ix>=L.length-1;$("wcp").hidden=$("wcn").hidden=L.length<2;
+}
+function wcGo(dir){
+  if(!S.wc)return;const L=matchupPairs(),ix=L.findIndex(p=>p[0]===S.wc.a&&p[1]===S.wc.b),n=ix+dir;
+  if(ix<0||n<0||n>=L.length)return;S.wc={a:L[n][0],b:L[n][1]};drawWc();
+  const el=$("wcc");el.classList.remove("mv-l","mv-r");void el.offsetWidth;el.classList.add(dir>0?"mv-l":"mv-r");
+}
+$("wcx").onclick=()=>$("wc").close();$("wcp").onclick=()=>wcGo(-1);$("wcn").onclick=()=>wcGo(1);
+(()=>{let x0=0,y0=0,on=false;const dl=$("wc");
+  dl.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;on=true;},{passive:true});
+  dl.addEventListener("touchend",e=>{if(!on)return;on=false;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5)return;wcGo(dx<0?1:-1);},{passive:true});
+})();
 function matchupPairs(){
   const by={};(S.mu||[]).forEach(m=>(by[m.matchup_id]??=[]).push(m));
   return Object.values(by).filter(g=>g.length===2).sort((x,y)=>(+y.some(m=>String(m.roster_id)===S.my))-(+x.some(m=>String(m.roster_id)===S.my))).map(g=>[String(g[0].roster_id),String(g[1].roster_id)]);
@@ -691,7 +817,7 @@ async function loadGames(){
   const ev=await espnEvents();
   if(!ev){if(!S.games)$("games").innerHTML='<p class="mute">Couldn’t reach ESPN for NFL game data. It will retry every 30 seconds.</p>';return;}
   setDiag("ESPN scoreboard",true,ev.length+" games");
-  S.games={};S.gst={};S.gi={};S.odds=impMap(ev);
+  S.games={};S.gst={};S.gi={};S.glist=[];S.odds=impMap(ev);
   $("games").innerHTML=ev.map(e=>{
     const c=e.competitions[0].competitors,h=c.find(x=>x.homeAway==="home"),a=c.find(x=>x.homeAway==="away");
     const ab=x=>ABBR[x.team.abbreviation]||x.team.abbreviation,left=minsLeft(e),t=e.status.type;
@@ -699,6 +825,7 @@ async function loadGames(){
     const lab=t.state==="pre"?new Date(e.date).toLocaleString([],{weekday:"short",hour:"numeric",minute:"2-digit"}):t.state==="post"?"Final":(t.shortDetail||t.detail);
     const vn=e.competitions[0].venue,intl=!!(vn&&vn.address&&vn.address.country&&!/^(usa?|united states)$/i.test(vn.address.country));
     S.gi[ab(a)]={vs:"@ "+ab(h),lab,date:e.date,state:t.state,intl};S.gi[ab(h)]={vs:"vs "+ab(a),lab,date:e.date,state:t.state,intl};
+    S.glist.push({away:ab(a),home:ab(h),as:a.score||0,hs:h.score||0,state:t.state,lab,left,date:e.date});
     const as=+a.score||0,hs=+h.score||0,live=t.state!=="pre"&&as!==hs;
     const tr=(x,me,ot)=>`<div class="tmr${live?(me>ot?" lead":" dim"):""}"><span>${ab(x)}</span><span>${x.score||0}</span></div>`;
     return `<div class="gm"><div>${tr(a,as,hs)}${tr(h,hs,as)}</div><div class="gst"><b>${esc(lab)}</b>${t.state==="post"?"":`<span class="${left>0?"ml":""}">${left>0?Math.max(5,Math.round(left/5)*5)+" minutes remaining":"0 minutes remaining"}</span>`}</div></div>`;
@@ -955,7 +1082,7 @@ function snapProj(){
 async function tick(){
   const [mu]=await Promise.all([get("Sleeper matchups",`${SL}/league/${LID}/matchups/${S.view}`),loadGames()]);
   if(mu.ok){S.mu=mu.j;setDiag("Sleeper matchups",true,mu.j.length+" teams");}
-  snapProj();render();if(S.wn&&$("wn").open)drawWindows();maybeTutorial();if(S.lcDirty&&LC){lcSave(LC);S.lcDirty=false;}updateDataOut();$("stamp").textContent="Updated "+new Date().toLocaleTimeString();
+  snapProj();render();if(S.wn&&$("wn").open)drawWindows();if(S.wc&&$("wc").open)drawWc();maybeTutorial();if(S.lcDirty&&LC){lcSave(LC);S.lcDirty=false;}updateDataOut();updateLiveBtn();if($("lv").open)drawLive();$("stamp").textContent="Updated "+new Date().toLocaleTimeString();
 }
 
 // ---- rank curves ----
@@ -1103,7 +1230,7 @@ function teamStats(m){
       [[pv1,3],[pv2,1.5]].forEach(([arr,tau])=>{const m2=pe*f*(tau*e.m+act)/(tau+el);if(m2>0.01)arr.push({mu:m2,v:Math.max(vv,m2*.05)});});
     }
     const live=act+(mid?0:pe*e.m*f);liveSum+=live;
-    cells.push({f,st:mid?"out":st0,gs,team,id,act,name:nm,rk:S.rank[id],lab,g,si,d:{proj:adj,hist,w,p,pre:p*e.m,live,mid,sl:pj,act}});
+    cells.push({f,st:mid?"out":st0,gs,team,id,act,name:nm,rk:S.rank[id],lab,g,si,d:{proj:adj,hist,w,p,pre:p*e.m,live,mid,sl:pj,act,fm:mid?0:pe*e.m,fv:mid?0:(pe*e.sd*e.sd+pe*(1-pe)*e.m*e.m)}});
   }
   cells.sort((a,b)=>a.g-b.g||a.si-b.si);
   const total=cells.filter(c=>c.st!=="out").length*60;
@@ -1157,7 +1284,7 @@ function render(){
       return `<div class="${cls} hit${won?" win":""}${on?" live":""}" data-t="${m.roster_id}" role="button" tabindex="0">${on?`<span class="livedot" title="A player is playing now"></span>`:""}<div class="tn">${cls==="r"?`<span class="rec">(${S.rec[m.roster_id]||"0-0"})</span> `:""}${esc(S.name[m.roster_id])}${String(m.roster_id)===S.my?`<span class="you">You</span>`:""}${cls==="r"?"":` <span class="rec">(${S.rec[m.roster_id]||"0-0"})</span>`}</div><div class="pts">${(m.points||0).toFixed(2)}</div>${S.curves?`${T.started?`<span class="lnk0">${pv} projected</span>`:`<button class="lnk" data-r="${m.roster_id}">Projected score ${pv}</button>`}`:""}</div>`;
     };
     return `<div class="m" data-pair="${a.roster_id},${b.roster_id}"><div class="row">${side(a,A,"",pa===1)}${side(b,B,"r",pa===0)}</div>
-      <div class="wp"><b class="${pa!=null&&pa<.5?"lo":""}">${pc(pa)}</b><div class="track" role="img" aria-label="Win probability"><i style="width:${pa==null?50:(pa*100).toFixed(1)}%;background:${cl[0]}"></i><i style="flex:1;background:${cl[1]}"></i></div><b class="${pa!=null&&pa>.5?"lo":""}">${pc(pa==null?null:1-pa)}</b></div>${S.sl&&ps!=null?(()=>{const sc=ps>=.5?["var(--accent)","var(--a2)"]:["var(--a2)","var(--accent)"];return `<div class="wp sl" title="Win odds from Sleeper projection"><b class="${ps<.5?"lo":""}">${pc(ps)}</b><div class="track" role="img" aria-label="Sleeper win probability"><i style="width:${(ps*100).toFixed(1)}%;background:${sc[0]}"></i><i style="flex:1;background:${sc[1]}"></i></div><b class="${ps>.5?"lo":""}">${pc(1-ps)}</b></div><div class="slcap">Sleeper projection</div>`;})():""}
+      <div class="wp wpc" data-c="${a.roster_id},${b.roster_id}" role="button" tabindex="0" title="See how the odds move over the week"><b class="${pa!=null&&pa<.5?"lo":""}">${pc(pa)}</b><div class="track" role="img" aria-label="Win probability"><i style="width:${pa==null?50:(pa*100).toFixed(1)}%;background:${cl[0]}"></i><i style="flex:1;background:${cl[1]}"></i></div><b class="${pa!=null&&pa>.5?"lo":""}">${pc(pa==null?null:1-pa)}</b></div>${S.sl&&ps!=null?(()=>{const sc=ps>=.5?["var(--accent)","var(--a2)"]:["var(--a2)","var(--accent)"];return `<div class="wp sl" title="Win odds from Sleeper projection"><b class="${ps<.5?"lo":""}">${pc(ps)}</b><div class="track" role="img" aria-label="Sleeper win probability"><i style="width:${(ps*100).toFixed(1)}%;background:${sc[0]}"></i><i style="flex:1;background:${sc[1]}"></i></div><b class="${ps>.5?"lo":""}">${pc(1-ps)}</b></div><div class="slcap">Sleeper projection</div>`;})():""}
       <div class="tl"><div${A.cells.some(c=>c.st!=="out"&&c.f>0)?` data-m="${a.roster_id}" role="button" tabindex="0"`:""}>${meter(A)}</div><div class="r"${B.cells.some(c=>c.st!=="out"&&c.f>0)?` data-m="${b.roster_id}" role="button" tabindex="0"`:""}>${meter(B)}</div></div></div>`;
   }).join("")||'<p class="mute">No matchups yet.</p>';
 }
