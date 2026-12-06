@@ -103,9 +103,11 @@ dialog.short{max-height:72vh;overflow-y:auto}
 .wh{display:flex;justify-content:space-between;gap:calc(12px*var(--s));margin:calc(12px*var(--s)) 0 calc(4px*var(--s));font-size:calc(13px*var(--s));font-weight:600}.wh span:last-child{text-align:right}
 .win{padding:calc(10px*var(--s)) 0;border-bottom:1px solid var(--line)}.win.past{opacity:.5}.win .nowline{margin:calc(6px*var(--s)) 0 calc(9px*var(--s))}
 #wn{max-height:calc(100dvh - 20px)}
+.pwonly[hidden]{display:none!important}details.adv>summary{color:var(--mute);font-size:calc(14px*var(--s))}
 .ldot[hidden]{display:none}
 .livebtn{display:inline-flex;align-items:center;gap:calc(7px*var(--s));height:calc(44px*var(--s));padding:0 calc(16px*var(--s));border-radius:980px;background:var(--fill);color:var(--ink);font-size:calc(15px*var(--s));font-weight:600}
-.lvg{padding:calc(12px*var(--s)) 0;border-bottom:1px solid var(--line)}.lvg:last-child{border:0}
+.lvm{display:flex;gap:calc(12px*var(--s));padding:calc(10px*var(--s)) 0;border-bottom:1px solid var(--line)}.lvm:last-child{border:0}.lvs{flex:1;min-width:0}.lvs.r{text-align:right}.lvs.r .lvp{justify-content:flex-end}
+#lvb.mv-l{animation:inL .38s cubic-bezier(.16,1,.3,1)}#lvb.mv-r{animation:inR .38s cubic-bezier(.16,1,.3,1)}
 .lvh{display:flex;align-items:center;gap:calc(7px*var(--s));flex-wrap:wrap;font-size:calc(15px*var(--s));margin-bottom:calc(6px*var(--s))}.lvh small{margin-left:auto}
 .lvt{padding:calc(5px*var(--s)) 0}.lvn{font-size:calc(13px*var(--s));font-weight:600;color:var(--mute);margin-bottom:calc(4px*var(--s))}
 .lvp{display:flex;flex-wrap:wrap;gap:calc(5px*var(--s))}.lvc{display:inline-flex;align-items:center;gap:calc(5px*var(--s));background:var(--fill);border-radius:calc(10px*var(--s));padding:calc(4px*var(--s)) calc(9px*var(--s));font-size:calc(13px*var(--s))}.lvc i{font-style:italic;color:var(--mute);font-size:calc(11px*var(--s))}.lvc b{font-variant-numeric:tabular-nums}
@@ -158,9 +160,9 @@ details.nerds[hidden]{display:none}
 <header class="nav">
   <div class="nt"><strong>More accurate game win %</strong><small id="navsub"></small></div>
   <div class="ctl">
-    <button class="livebtn" id="livebtn" aria-label="Live games"><span class="ldot" id="lvdot" hidden></span>Live</button>
+    <button class="livebtn pwonly" hidden id="livebtn" aria-label="Live games"><span class="ldot" id="lvdot" hidden></span>Live</button>
     <button class="ghost icon" id="theme" aria-label="Switch to dark mode" title="Switch light or dark mode">☾</button>
-    <button class="ghost icon" id="eye" aria-label="How the numbers are calculated" title="How the numbers are calculated">?</button>
+    <button class="ghost icon pwonly" hidden id="eye" aria-label="How the numbers are calculated" title="How the numbers are calculated">?</button>
     <button class="ghost icon" id="tb" aria-label="Settings" title="Settings">⚙︎</button>
   </div>
 </header>
@@ -239,8 +241,9 @@ details.nerds[hidden]{display:none}
 </dialog>
 <dialog id="lv" class="short">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:calc(8px*var(--s))"><strong>Live games</strong><button class="ghost" id="lvx">Close</button></div>
-  <small>Starters only, by fantasy team. Scores are points so far.</small>
+  <div class="wnav"><button class="ghost" id="lvp" aria-label="Previous game">‹</button><small id="lvpos"></small><button class="ghost" id="lvn" aria-label="Next game">›</button></div>
   <div id="lvb"></div>
+  <small>Starters only. Each row is a matchup: the left team’s players in this game against the right team’s. Scores are points so far.</small>
 </dialog>
 <dialog id="wc">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:calc(8px*var(--s))"><strong>Win chance over the week</strong><button class="ghost" id="wcx">Close</button></div>
@@ -287,14 +290,20 @@ details.nerds[hidden]{display:none}
   <small id="lmsg"></small>
   <h4>My team</h4>
   <select id="myt" aria-label="My team"></select>
+  <div class="pwonly" hidden>
   <h4>Sleeper stats</h4>
   <label class="tog" style="justify-content:space-between"><span>Show Sleeper projections, Sleeper win odds, and Stats for nerds</span><input type="checkbox" id="slt"></label>
   <h4>Data export</h4>
   <div class="addrow"><button class="ghost" id="expj" style="padding-left:0">Copy JSON</button><button class="ghost" id="expc">Download CSV</button></div>
   <small id="expm">One table: a row per player, with team, game, and projection columns. Developers: call window.fantasyData() in the page, or open it with ?data=json.</small>
+  </div>
   <h4>Tutorial</h4>
   <button class="ghost" id="tutbtn" style="padding-left:0">Replay the tutorial</button>
-  <details style="margin-top:calc(16px*var(--s))"><summary>Troubleshooting</summary><div class="sc"><table id="diag"><thead><tr><th>Endpoint</th><th>Result</th><th>Detail</th></tr></thead><tbody></tbody></table></div></details>
+  <details class="adv" style="margin-top:calc(16px*var(--s))"><summary>Advanced</summary>
+    <label class="tog" style="justify-content:space-between;margin-top:calc(8px*var(--s))"><span>Power user mode</span><input type="checkbox" id="pwt"></label>
+    <small>Turns on every extra tool: team breakdowns, projections, the odds chart, live games, Sleeper stats, and data export.</small>
+  </details>
+  <details class="pwonly" hidden style="margin-top:calc(16px*var(--s))"><summary>Troubleshooting</summary><div class="sc"><table id="diag"><thead><tr><th>Endpoint</th><th>Result</th><th>Detail</th></tr></thead><tbody></tbody></table></div></details>
 </dialog>
 
 <script>
@@ -344,8 +353,11 @@ $("ladd").onclick=async()=>{
     setLid(id);location.reload();
   }catch(e){$("lmsg").textContent="Couldn’t reach Sleeper.";}
 };
-S.sl=!!lsGet("sleeper",false);$("slt").checked=S.sl;
-function applySl(){$("nerds").hidden=!S.sl;}applySl();
+S.pw=!!lsGet("power",false);S.sl=S.pw&&!!lsGet("sleeper",false);$("slt").checked=S.sl;$("pwt").checked=S.pw;
+function applySl(){$("nerds").hidden=!(S.pw&&S.sl);}
+function applyPower(){document.querySelectorAll(".pwonly").forEach(e=>e.hidden=!S.pw);S.sl=S.pw&&!!lsGet("sleeper",false);$("slt").checked=S.sl;applySl();}
+applyPower();
+$("pwt").onchange=()=>{S.pw=$("pwt").checked;lsSet("power",S.pw);applyPower();render();};
 $("slt").onchange=()=>{S.sl=$("slt").checked;lsSet("sleeper",S.sl);applySl();render();};
 // ---- Data export: one flat table (a row per player, with team and game columns repeated) ----
 window.fantasyDataReady=new Promise(r=>{window.dataReadyResolve=r;});
@@ -399,6 +411,11 @@ function slProb(ap,bp,A,B){
   return clamp(cdf(((ap+A.slx)-(bp+B.slx))/Math.sqrt(A.slv+B.slv+1e-9)),.01,.99);
 }
 try{localStorage.removeItem("slread:"+LID);}catch(e){}
+// Default (stripped-down) mode: tapping a team or its minutes remaining opens the game schedule.
+function simpleTap(e){
+  const card=e.target.closest(".m[data-pair]");if(!card||!(e.target.closest("[data-t]")||e.target.closest("[data-m]")))return;
+  const [a,b]=card.dataset.pair.split(",");openWindows(a,b);
+}
 function maybeTutorial(){
   if(S.tutChecked)return;
   if(lsGet("tutSeen",false)){S.tutChecked=true;return;}
@@ -422,7 +439,9 @@ function runTutorial(){
     {t:200,kind:"tap",pad:6,text:"Tap a team’s score for its full breakdown",el:()=>{const c=first();return c&&c.querySelector(".hit");}},
     {t:2400,kind:"tap",pad:8,text:"Tap minutes remaining to see who’s still playing",el:()=>{const c=first();return c&&(c.querySelector(".tl>div[data-m]")||c.querySelector(".tl>div"));}},
     {t:4600,kind:"hold",pad:4,text:"Press and hold a card for the game schedule",el:()=>first()}
-  ],END=7000;
+  ];
+  const END=S.pw?7000:4800;
+  if(!S.pw){steps.length=2;steps[0].text="Tap a team to see when its players play";steps[1].text="Tap minutes remaining for the same schedule";dots[2].style.display="none";}
   let cur=null,idx=-1,over=false,raf=0,t0=0,miss=0,pend=0;
   const rs=(el,c)=>{el.classList.remove(c);void el.offsetWidth;el.classList.add(c);};
   const ease=(a,b)=>a+(b-a)*.22;
@@ -471,8 +490,8 @@ function applyTheme(t){document.documentElement.dataset.theme=t;$("theme").textC
 let th0="light";try{th0=localStorage.getItem("theme")||"light";}catch(e){}
 applyTheme(th0);$("theme").onclick=()=>applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
 $("pjx").onclick=()=>$("pj").close();
-$("matchups").onclick=e=>{const b=e.target.closest("[data-r]");if(b)return openProj(b.dataset.r);const mm=e.target.closest("[data-m]");if(mm)return openRemaining(mm.dataset.m);const wc=e.target.closest("[data-c]");if(wc){const [x,y]=wc.dataset.c.split(",");return openWc(x,y);}const t=e.target.closest("[data-t]");if(t)openRoster(t.dataset.t);};
-$("matchups").onkeydown=e=>{if(e.key==="Enter"){const mm=e.target.closest("[data-m]");if(mm)return openRemaining(mm.dataset.m);const t=e.target.closest("[data-t]");if(t)openRoster(t.dataset.t);}};
+$("matchups").onclick=e=>{if(!S.pw){simpleTap(e);return;}const b=e.target.closest("[data-r]");if(b)return openProj(b.dataset.r);const mm=e.target.closest("[data-m]");if(mm)return openRemaining(mm.dataset.m);const wc=e.target.closest("[data-c]");if(wc){const [x,y]=wc.dataset.c.split(",");return openWc(x,y);}const t=e.target.closest("[data-t]");if(t)openRoster(t.dataset.t);};
+$("matchups").onkeydown=e=>{if(!S.pw){if(e.key==="Enter")simpleTap(e);return;}if(e.key==="Enter"){const mm=e.target.closest("[data-m]");if(mm)return openRemaining(mm.dataset.m);const t=e.target.closest("[data-t]");if(t)openRoster(t.dataset.t);}};
 $("rdx").onclick=()=>$("rd").close();
 const RK=r=>r?`<span class="rk">[${r}]</span>`:"";
 function openProj(rid){
@@ -596,19 +615,32 @@ function drawWindows(){
 $("wnx").onclick=()=>$("wn").close();
 // ---- Live games: every game in progress, and which fantasy teams have starters in it ----
 function updateLiveBtn(){const d=$("lvdot");if(d)d.hidden=!(S.glist||[]).some(g=>g.state==="in");}
+function liveGames(){return (S.glist||[]).filter(g=>g.state==="in");}
 function drawLive(){
-  const live=(S.glist||[]).filter(g=>g.state==="in");
-  if(!live.length){$("lvb").innerHTML='<p class="mute">No NFL games are live right now.</p>';return;}
-  const teams=Object.entries(S.det||{}).map(([rid,d])=>({rid,d})).sort((x,y)=>((String(y.rid)===S.my)-(String(x.rid)===S.my))||String(x.d.name).localeCompare(String(y.d.name)));
-  $("lvb").innerHTML=live.map(g=>{
-    const rows=teams.map(({rid,d})=>{
-      const ps=d.T.cells.filter(c=>(c.team===g.away||c.team===g.home)&&c.st!=="out"&&c.st!=="bye");
-      if(!ps.length)return"";
-      return `<div class="lvt"><div class="lvn">${esc(d.name)}${String(rid)===S.my?'<span class="you">You</span>':""}</div><div class="lvp">${ps.map(c=>`<span class="lvc"><i>${esc(c.lab)}</i>${esc(c.name)}<b>${(c.act||0).toFixed(1)}</b></span>`).join("")}</div></div>`;
-    }).join("");
-    return `<div class="lvg"><div class="lvh"><span class="ldot"></span><b>${esc(g.away)} ${esc(g.as)}</b> at <b>${esc(g.home)} ${esc(g.hs)}</b><small>${esc(g.lab)}</small></div>${rows||'<p class="mute" style="margin:4px 0">No one in your league has a starter in this game.</p>'}</div>`;
+  const live=liveGames(),nav=[$("lvp"),$("lvn"),$("lvpos")];
+  if(!live.length){S.lvk=null;nav.forEach(e=>e.hidden=true);$("lvb").innerHTML='<p class="mute">No NFL games are live right now.</p>';return;}
+  let i=live.findIndex(g=>g.away+"@"+g.home===S.lvk);if(i<0)i=0;
+  const g=live[i];S.lvk=g.away+"@"+g.home;
+  nav.forEach(e=>e.hidden=live.length<2);$("lvpos").textContent=`Game ${i+1} of ${live.length}`;$("lvp").disabled=i<=0;$("lvn").disabled=i>=live.length-1;
+  const inGame=d=>d.T.cells.filter(c=>(c.team===g.away||c.team===g.home)&&c.st!=="out"&&c.st!=="bye");
+  const side=(rid,d,ps)=>`<div class="lvn">${esc(d.name)}${String(rid)===S.my?'<span class="you">You</span>':""}</div>`+(ps.length?`<div class="lvp">${ps.map(c=>`<span class="lvc"><i>${esc(c.lab)}</i>${esc(c.name)}<b>${(c.act||0).toFixed(1)}</b></span>`).join("")}</div>`:'<span class="dash">–</span>');
+  const rows=matchupPairs().map(([a,b])=>{
+    const Da=S.det[a],Db=S.det[b];if(!Da||!Db)return"";
+    const pa=inGame(Da),pb=inGame(Db);if(!pa.length&&!pb.length)return"";
+    return `<div class="lvm"><div class="lvs">${side(a,Da,pa)}</div><div class="lvs r">${side(b,Db,pb)}</div></div>`;
   }).join("");
+  $("lvb").innerHTML=`<div class="lvh"><span class="ldot"></span><b>${esc(g.away)} ${esc(g.as)}</b> at <b>${esc(g.home)} ${esc(g.hs)}</b><small>${esc(g.lab)}</small></div>`+(rows||'<p class="mute" style="margin:4px 0">No one in your league has a starter in this game.</p>');
 }
+function lvGo(dir){
+  const live=liveGames(),i=live.findIndex(g=>g.away+"@"+g.home===S.lvk),n=i+dir;
+  if(i<0||n<0||n>=live.length)return;S.lvk=live[n].away+"@"+live[n].home;drawLive();
+  const el=$("lvb");el.classList.remove("mv-l","mv-r");void el.offsetWidth;el.classList.add(dir>0?"mv-l":"mv-r");
+}
+$("lvp").onclick=()=>lvGo(-1);$("lvn").onclick=()=>lvGo(1);
+(()=>{let x0=0,y0=0,on=false;const dl=$("lv");
+  dl.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;on=true;},{passive:true});
+  dl.addEventListener("touchend",e=>{if(!on)return;on=false;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5)return;lvGo(dx<0?1:-1);},{passive:true});
+})();
 $("livebtn").onclick=()=>{drawLive();$("lv").showModal();};
 $("lvx").onclick=()=>$("lv").close();
 // ---- Win chance over the week ----
@@ -734,6 +766,7 @@ function openPlayer(k){
 (()=>{
   let tm=null,x0=0,y0=0,fired=false;const box=$("matchups");
   box.addEventListener("pointerdown",e=>{
+    if(!S.pw)return;
     const card=e.target.closest(".m[data-pair]");if(!card)return;
     fired=false;x0=e.clientX;y0=e.clientY;clearTimeout(tm);
     tm=setTimeout(()=>{fired=true;try{navigator.vibrate&&navigator.vibrate(12);}catch(_){}const [p,q]=card.dataset.pair.split(",");openWindows(p,q);},550);
@@ -1281,11 +1314,11 @@ function render(){
     const side=(m,T,cls,won)=>{
       S.det[m.roster_id]={T,m,name:S.name[m.roster_id]};
       const on=T.cells.some(c=>c.gs==="in"&&c.st!=="out"&&c.st!=="bye"),pv=T.left<=0?(m.points||0).toFixed(2):T.proj.toFixed(1),zero=(m.points||0)===0;
-      return `<div class="${cls} hit${won?" win":""}${on?" live":""}" data-t="${m.roster_id}" role="button" tabindex="0">${on?`<span class="livedot" title="A player is playing now"></span>`:""}<div class="tn">${cls==="r"?`<span class="rec">(${S.rec[m.roster_id]||"0-0"})</span> `:""}${esc(S.name[m.roster_id])}${String(m.roster_id)===S.my?`<span class="you">You</span>`:""}${cls==="r"?"":` <span class="rec">(${S.rec[m.roster_id]||"0-0"})</span>`}</div><div class="pts">${(m.points||0).toFixed(2)}</div>${S.curves?`${T.started?`<span class="lnk0">${pv} projected</span>`:`<button class="lnk" data-r="${m.roster_id}">Projected score ${pv}</button>`}`:""}</div>`;
+      return `<div class="${cls} hit${won?" win":""}${on?" live":""}" data-t="${m.roster_id}" role="button" tabindex="0">${on?`<span class="livedot" title="A player is playing now"></span>`:""}<div class="tn">${cls==="r"?`<span class="rec">(${S.rec[m.roster_id]||"0-0"})</span> `:""}${esc(S.name[m.roster_id])}${String(m.roster_id)===S.my?`<span class="you">You</span>`:""}${cls==="r"?"":` <span class="rec">(${S.rec[m.roster_id]||"0-0"})</span>`}</div><div class="pts">${(m.points||0).toFixed(2)}</div>${S.curves?`${(T.started||!S.pw)?`<span class="lnk0">${pv} projected</span>`:`<button class="lnk" data-r="${m.roster_id}">Projected score ${pv}</button>`}`:""}</div>`;
     };
     return `<div class="m" data-pair="${a.roster_id},${b.roster_id}"><div class="row">${side(a,A,"",pa===1)}${side(b,B,"r",pa===0)}</div>
-      <div class="wp wpc" data-c="${a.roster_id},${b.roster_id}" role="button" tabindex="0" title="See how the odds move over the week"><b class="${pa!=null&&pa<.5?"lo":""}">${pc(pa)}</b><div class="track" role="img" aria-label="Win probability"><i style="width:${pa==null?50:(pa*100).toFixed(1)}%;background:${cl[0]}"></i><i style="flex:1;background:${cl[1]}"></i></div><b class="${pa!=null&&pa>.5?"lo":""}">${pc(pa==null?null:1-pa)}</b></div>${S.sl&&ps!=null?(()=>{const sc=ps>=.5?["var(--accent)","var(--a2)"]:["var(--a2)","var(--accent)"];return `<div class="wp sl" title="Win odds from Sleeper projection"><b class="${ps<.5?"lo":""}">${pc(ps)}</b><div class="track" role="img" aria-label="Sleeper win probability"><i style="width:${(ps*100).toFixed(1)}%;background:${sc[0]}"></i><i style="flex:1;background:${sc[1]}"></i></div><b class="${ps>.5?"lo":""}">${pc(1-ps)}</b></div><div class="slcap">Sleeper projection</div>`;})():""}
-      <div class="tl"><div${A.cells.some(c=>c.st!=="out"&&c.f>0)?` data-m="${a.roster_id}" role="button" tabindex="0"`:""}>${meter(A)}</div><div class="r"${B.cells.some(c=>c.st!=="out"&&c.f>0)?` data-m="${b.roster_id}" role="button" tabindex="0"`:""}>${meter(B)}</div></div></div>`;
+      <div class="wp${S.pw?" wpc":""}"${S.pw?` data-c="${a.roster_id},${b.roster_id}" role="button" tabindex="0" title="See how the odds move over the week"`:""}><b class="${pa!=null&&pa<.5?"lo":""}">${pc(pa)}</b><div class="track" role="img" aria-label="Win probability"><i style="width:${pa==null?50:(pa*100).toFixed(1)}%;background:${cl[0]}"></i><i style="flex:1;background:${cl[1]}"></i></div><b class="${pa!=null&&pa>.5?"lo":""}">${pc(pa==null?null:1-pa)}</b></div>${S.sl&&ps!=null?(()=>{const sc=ps>=.5?["var(--accent)","var(--a2)"]:["var(--a2)","var(--accent)"];return `<div class="wp sl" title="Win odds from Sleeper projection"><b class="${ps<.5?"lo":""}">${pc(ps)}</b><div class="track" role="img" aria-label="Sleeper win probability"><i style="width:${(ps*100).toFixed(1)}%;background:${sc[0]}"></i><i style="flex:1;background:${sc[1]}"></i></div><b class="${ps>.5?"lo":""}">${pc(1-ps)}</b></div><div class="slcap">Sleeper projection</div>`;})():""}
+      <div class="tl"><div${(!S.pw||A.cells.some(c=>c.st!=="out"&&c.f>0))?` data-m="${a.roster_id}" role="button" tabindex="0"`:""}>${meter(A)}</div><div class="r"${(!S.pw||B.cells.some(c=>c.st!=="out"&&c.f>0))?` data-m="${b.roster_id}" role="button" tabindex="0"`:""}>${meter(B)}</div></div></div>`;
   }).join("")||'<p class="mute">No matchups yet.</p>';
 }
 
