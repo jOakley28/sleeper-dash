@@ -160,7 +160,7 @@ details.nerds[hidden]{display:none}
 <header class="nav">
   <div class="nt"><strong>More accurate game win %</strong><small id="navsub"></small></div>
   <div class="ctl">
-    <button class="livebtn pwonly" hidden id="livebtn" aria-label="Live games"><span class="ldot" id="lvdot" hidden></span>Live</button>
+    <button class="livebtn" id="livebtn" aria-label="Live games"><span class="ldot" id="lvdot" hidden></span>Live</button>
     <button class="ghost icon" id="theme" aria-label="Switch to dark mode" title="Switch light or dark mode">☾</button>
     <button class="ghost icon pwonly" hidden id="eye" aria-label="How the numbers are calculated" title="How the numbers are calculated">?</button>
     <button class="ghost icon" id="tb" aria-label="Settings" title="Settings">⚙︎</button>
@@ -301,7 +301,7 @@ details.nerds[hidden]{display:none}
   <button class="ghost" id="tutbtn" style="padding-left:0">Replay the tutorial</button>
   <details class="adv" style="margin-top:calc(16px*var(--s))"><summary>Advanced</summary>
     <label class="tog" style="justify-content:space-between;margin-top:calc(8px*var(--s))"><span>Power user mode</span><input type="checkbox" id="pwt"></label>
-    <small>Turns on every extra tool: team breakdowns, projections, the odds chart, live games, Sleeper stats, and data export.</small>
+    <small>Turns on every extra tool: team breakdowns, projections, Sleeper stats, and data export.</small>
   </details>
   <details class="pwonly" hidden style="margin-top:calc(16px*var(--s))"><summary>Troubleshooting</summary><div class="sc"><table id="diag"><thead><tr><th>Endpoint</th><th>Result</th><th>Detail</th></tr></thead><tbody></tbody></table></div></details>
 </dialog>
@@ -413,6 +413,7 @@ function slProb(ap,bp,A,B){
 try{localStorage.removeItem("slread:"+LID);}catch(e){}
 // Default (stripped-down) mode: tapping a team or its minutes remaining opens the game schedule.
 function simpleTap(e){
+  const wc=e.target.closest("[data-c]");if(wc){const [x,y]=wc.dataset.c.split(",");return openWc(x,y);}
   const card=e.target.closest(".m[data-pair]");if(!card||!(e.target.closest("[data-t]")||e.target.closest("[data-m]")))return;
   const [a,b]=card.dataset.pair.split(",");openWindows(a,b);
 }
@@ -1317,7 +1318,7 @@ function render(){
       return `<div class="${cls} hit${won?" win":""}${on?" live":""}" data-t="${m.roster_id}" role="button" tabindex="0">${on?`<span class="livedot" title="A player is playing now"></span>`:""}<div class="tn">${cls==="r"?`<span class="rec">(${S.rec[m.roster_id]||"0-0"})</span> `:""}${esc(S.name[m.roster_id])}${String(m.roster_id)===S.my?`<span class="you">You</span>`:""}${cls==="r"?"":` <span class="rec">(${S.rec[m.roster_id]||"0-0"})</span>`}</div><div class="pts">${(m.points||0).toFixed(2)}</div>${S.curves?`${(T.started||!S.pw)?`<span class="lnk0">${pv} projected</span>`:`<button class="lnk" data-r="${m.roster_id}">Projected score ${pv}</button>`}`:""}</div>`;
     };
     return `<div class="m" data-pair="${a.roster_id},${b.roster_id}"><div class="row">${side(a,A,"",pa===1)}${side(b,B,"r",pa===0)}</div>
-      <div class="wp${S.pw?" wpc":""}"${S.pw?` data-c="${a.roster_id},${b.roster_id}" role="button" tabindex="0" title="See how the odds move over the week"`:""}><b class="${pa!=null&&pa<.5?"lo":""}">${pc(pa)}</b><div class="track" role="img" aria-label="Win probability"><i style="width:${pa==null?50:(pa*100).toFixed(1)}%;background:${cl[0]}"></i><i style="flex:1;background:${cl[1]}"></i></div><b class="${pa!=null&&pa>.5?"lo":""}">${pc(pa==null?null:1-pa)}</b></div>${S.sl&&ps!=null?(()=>{const sc=ps>=.5?["var(--accent)","var(--a2)"]:["var(--a2)","var(--accent)"];return `<div class="wp sl" title="Win odds from Sleeper projection"><b class="${ps<.5?"lo":""}">${pc(ps)}</b><div class="track" role="img" aria-label="Sleeper win probability"><i style="width:${(ps*100).toFixed(1)}%;background:${sc[0]}"></i><i style="flex:1;background:${sc[1]}"></i></div><b class="${ps>.5?"lo":""}">${pc(1-ps)}</b></div><div class="slcap">Sleeper projection</div>`;})():""}
+      <div class="wp wpc" data-c="${a.roster_id},${b.roster_id}" role="button" tabindex="0" title="See how the odds move over the week"><b class="${pa!=null&&pa<.5?"lo":""}">${pc(pa)}</b><div class="track" role="img" aria-label="Win probability"><i style="width:${pa==null?50:(pa*100).toFixed(1)}%;background:${cl[0]}"></i><i style="flex:1;background:${cl[1]}"></i></div><b class="${pa!=null&&pa>.5?"lo":""}">${pc(pa==null?null:1-pa)}</b></div>${S.sl&&ps!=null?(()=>{const sc=ps>=.5?["var(--accent)","var(--a2)"]:["var(--a2)","var(--accent)"];return `<div class="wp sl" title="Win odds from Sleeper projection"><b class="${ps<.5?"lo":""}">${pc(ps)}</b><div class="track" role="img" aria-label="Sleeper win probability"><i style="width:${(ps*100).toFixed(1)}%;background:${sc[0]}"></i><i style="flex:1;background:${sc[1]}"></i></div><b class="${ps>.5?"lo":""}">${pc(1-ps)}</b></div><div class="slcap">Sleeper projection</div>`;})():""}
       <div class="tl"><div${(!S.pw||A.cells.some(c=>c.st!=="out"&&c.f>0))?` data-m="${a.roster_id}" role="button" tabindex="0"`:""}>${meter(A)}</div><div class="r"${(!S.pw||B.cells.some(c=>c.st!=="out"&&c.f>0))?` data-m="${b.roster_id}" role="button" tabindex="0"`:""}>${meter(B)}</div></div></div>`;
   }).join("")||'<p class="mute">No matchups yet.</p>';
 }
