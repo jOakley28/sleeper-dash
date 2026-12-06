@@ -110,7 +110,7 @@ dialog.short{max-height:72vh;overflow-y:auto}
 #lvb.mv-l{animation:inL .38s cubic-bezier(.16,1,.3,1)}#lvb.mv-r{animation:inR .38s cubic-bezier(.16,1,.3,1)}
 .lvh{display:flex;align-items:center;gap:calc(7px*var(--s));flex-wrap:wrap;font-size:calc(15px*var(--s));margin-bottom:calc(6px*var(--s))}.lvh small{margin-left:auto}
 .lvt{padding:calc(5px*var(--s)) 0}.lvn{font-size:calc(13px*var(--s));font-weight:600;color:var(--mute);margin-bottom:calc(4px*var(--s))}
-.lvp{display:flex;flex-wrap:wrap;gap:calc(5px*var(--s))}.lvc{display:inline-flex;align-items:center;gap:calc(5px*var(--s));background:var(--fill);border-radius:calc(10px*var(--s));padding:calc(4px*var(--s)) calc(9px*var(--s));font-size:calc(13px*var(--s))}.lvc i{font-style:italic;color:var(--mute);font-size:calc(11px*var(--s))}.lvc b{font-variant-numeric:tabular-nums}
+.lvp{display:flex;flex-wrap:wrap;gap:calc(5px*var(--s))}.lvc{display:inline-flex;align-items:center;gap:calc(5px*var(--s));background:var(--fill);border-radius:calc(10px*var(--s));padding:calc(4px*var(--s)) calc(9px*var(--s));font-size:calc(13px*var(--s))}.lvc i{font-style:italic;color:var(--mute);font-size:calc(11px*var(--s))}.lvc .jn{color:var(--mute);font-size:calc(11px*var(--s));font-variant-numeric:tabular-nums}.lvc b{font-variant-numeric:tabular-nums}
 .wpc{cursor:pointer}#wcc svg{width:100%;height:auto;display:block}#wc{max-width:min(640px,94vw)}
 .wnav{display:flex;align-items:center;justify-content:center;gap:calc(14px*var(--s));margin:calc(2px*var(--s)) 0 calc(4px*var(--s))}.wnav button{font-size:calc(24px*var(--s));line-height:1;padding:0 calc(14px*var(--s))}.wnav button:disabled{opacity:.25}
 #wcc.mv-l{animation:inL .38s cubic-bezier(.16,1,.3,1)}#wcc.mv-r{animation:inR .38s cubic-bezier(.16,1,.3,1)}
@@ -623,7 +623,7 @@ function drawLive(){
   const g=live[i];S.lvk=g.away+"@"+g.home;
   nav.forEach(e=>e.hidden=live.length<2);$("lvpos").textContent=`Game ${i+1} of ${live.length}`;$("lvp").disabled=i<=0;$("lvn").disabled=i>=live.length-1;
   const inGame=d=>d.T.cells.filter(c=>(c.team===g.away||c.team===g.home)&&c.st!=="out"&&c.st!=="bye");
-  const side=(rid,d,ps)=>`<div class="lvn">${esc(d.name)}${String(rid)===S.my?'<span class="you">You</span>':""}</div>`+(ps.length?`<div class="lvp">${ps.map(c=>`<span class="lvc"><i>${esc(c.lab)}</i>${esc(c.name)}<b>${(c.act||0).toFixed(1)}</b></span>`).join("")}</div>`:'<span class="dash">–</span>');
+  const side=(rid,d,ps)=>`<div class="lvn">${esc(d.name)}${String(rid)===S.my?'<span class="you">You</span>':""}</div>`+(ps.length?`<div class="lvp">${ps.map(c=>`<span class="lvc"><i>${esc(c.lab)}</i>${(S.players[c.id]&&S.players[c.id].num!=null&&S.players[c.id].num!=="")?`<span class="jn">#${esc(S.players[c.id].num)}</span>`:""}${esc(c.name)}<b>${(c.act||0).toFixed(1)}</b></span>`).join("")}</div>`:'<span class="dash">–</span>');
   const rows=matchupPairs().map(([a,b])=>{
     const Da=S.det[a],Db=S.det[b];if(!Da||!Db)return"";
     const pa=inGame(Da),pb=inGame(Db);if(!pa.length&&!pb.length)return"";
@@ -879,7 +879,7 @@ async function loadLeague(){
 }
 async function loadPlayers(){
   const r=await get("Sleeper players",SL+"/players/nfl");if(!r.ok)return;
-  for(const k in r.j){const p=r.j[k];S.players[k]={pos:p.position==="PK"?"K":p.position,team:p.team,inj:p.injury_status,sr:p.search_rank,name:p.last_name?(p.first_name||"")[0]+". "+p.last_name:k};}
+  for(const k in r.j){const p=r.j[k];S.players[k]={pos:p.position==="PK"?"K":p.position,team:p.team,inj:p.injury_status,sr:p.search_rank,num:p.number,name:p.last_name?(p.first_name||"")[0]+". "+p.last_name:k};}
   setDiag("Sleeper players",true,Object.keys(S.players).length+" players");
 }
 async function projFor(season,week){
